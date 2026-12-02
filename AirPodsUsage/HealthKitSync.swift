@@ -21,7 +21,7 @@ final class HealthKitSync: ObservableObject {
         defer { isLoading = false }
 
         do {
-            try await store.requestAuthorization(toShare: nil, read: [type])
+            try await store.requestAuthorization(toShare: [], read: [type])
             let records = try await query(type)
             guard !records.isEmpty else {
                 statusMessage = "没有读到耳机音频暴露记录。可能是 Health 中没有此类数据，或应用没有获得读取权限。"

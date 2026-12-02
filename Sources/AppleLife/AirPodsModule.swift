@@ -719,8 +719,8 @@ struct AirPodsOverviewView: View {
                 if model.loadedFile == nil {
                     EmptyState(icon: "headphones",
                                title: "还没有数据",
-                               message: "导入健康 App 导出的 export.xml，就能看到耳机使用统计。",
-                               buttonTitle: "选择 export.xml") {
+                               message: "首次打开时会请求读取 HealthKit 的耳机音频记录。未同步到记录时，可在右上角的数据页导入健康 App 的 export.xml。",
+                               buttonTitle: "导入 export.xml") {
                         showPicker = true
                     }
                 } else {
