@@ -1,0 +1,55 @@
+name: Build TrollStore IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Build for iPhone
+        run: |
+          xcodebuild \
+            -project AirPodsUsage.xcodeproj \
+            -target AirPodsUsage \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Sign and package IPA for TrollStore
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/AirPodsUsage.app"
+          test -d "$APP_PATH"
+          /usr/bin/codesign --force --sign - \
+            --entitlements AirPodsUsage/AirPodsUsage.entitlements \
+            "$APP_PATH"
+          /usr/bin/codesign --verify --deep --strict "$APP_PATH"
+
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && /usr/bin/zip -qry AirPodsUsage.ipa Payload)
+          /usr/bin/unzip -t build/AirPodsUsage.ipa
+
+          /usr/bin/codesign -d --entitlements :- "$APP_PATH" \
+            > build/embedded-entitlements.plist 2>/dev/null
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.healthkit' \
+            build/embedded-entitlements.plist
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirPodsUsage-IPA
+          path: build/AirPodsUsage.ipa
+          if-no-files-found: error
+          retention-days: 30
