@@ -19,7 +19,7 @@ jobs:
         run: |
           xcodebuild \
             -project AirPodsUsage.xcodeproj \
-            -target AirPodsUsage \
+            -scheme AirPodsUsage \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
